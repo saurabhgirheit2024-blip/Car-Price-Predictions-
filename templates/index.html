@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoValuate | Premium Car Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #10B981;
+            --bg-dark: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --text-light: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Gradients */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.15) 0%, rgba(15, 23, 42, 0) 70%);
+            top: -200px;
+            left: -200px;
+            border-radius: 50%;
+            z-index: 0;
+            animation: pulse 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, rgba(15, 23, 42, 0) 70%);
+            bottom: -150px;
+            right: -100px;
+            border-radius: 50%;
+            z-index: 0;
+            animation: pulse 6s infinite alternate-reverse;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .container {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 1;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818CF8, #4F46E5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        label i {
+            color: var(--primary);
+        }
+
+        select,
+        input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            color: var(--text-light);
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            appearance: none;
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+            padding-right: 2.5rem;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        select option {
+            background: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .btn-predict {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary), #6366F1);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -3px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .result-card {
+            margin-top: 2rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .result-card.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .result-card h3 {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-card .price {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-card.error .price {
+            color: #EF4444;
+            font-size: 1.5rem;
+            text-shadow: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 2rem 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .result-card .price {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Car Price Prediction</h1>
+        </div>
+
+        <form id="predictionForm" class="form-grid">
+            <div class="form-group">
+                <label for="brand"><i class="fa-solid fa-car"></i> Brand</label>
+                <select id="brand" required>
+                    <option value="" disabled selected>Select Brand</option>
+                    {% for brand in brands %}
+                    <option value="{{ brand }}">{{ brand }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="model"><i class="fa-solid fa-car-side"></i> Model</label>
+                <select id="model" required>
+                    <option value="" disabled selected>Select Model</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="year"><i class="fa-regular fa-calendar-alt"></i> Year of Manufacture</label>
+                <input type="number" id="year" placeholder="e.g. 2018" min="1990" required>
+            </div>
+
+            <div class="form-group">
+                <label for="km_driven"><i class="fa-solid fa-gauge-high"></i> Kilometers Driven</label>
+                <input type="number" id="km_driven" placeholder="e.g. 45000" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fuel"><i class="fa-solid fa-gas-pump"></i> Fuel Type</label>
+                <select id="fuel" required>
+                    <option value="" disabled selected>Select Fuel Type</option>
+                    {% for fuel in fuels %}
+                    <option value="{{ fuel }}">{{ fuel }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="transmission"><i class="fa-solid fa-gear"></i> Transmission</label>
+                <select id="transmission" required>
+                    <option value="" disabled selected>Select Transmission</option>
+                    {% for trans in transmissions %}
+                    <option value="{{ trans }}">{{ trans }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="seller_type"><i class="fa-solid fa-user-tag"></i> Seller Type</label>
+                <select id="seller_type" required>
+                    <option value="" disabled selected>Select Seller Type</option>
+                    {% for seller in seller_types %}
+                    <option value="{{ seller }}">{{ seller }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="owner"><i class="fa-solid fa-users"></i> Owner Status</label>
+                <select id="owner" required>
+                    <option value="" disabled selected>Select Owner Status</option>
+                    {% for owner in owners %}
+                    <option value="{{ owner }}">{{ owner }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-predict" id="submitBtn">
+                <span>Evaluate Value</span>
+                <div class="loader" id="loader"></div>
+            </button>
+        </form>
+
+        <div class="result-card" id="resultCard">
+            <h3>Estimated Market Value</h3>
+            <div class="price" id="priceValue">₹0.00</div>
+            <div class="chart-container" style="position: relative; height: 250px; width: 100%; margin-top: 1.5rem; display: none;" id="chartContainer">
+                <canvas id="depreciationChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script id="brand-models-data" type="application/json">
+        {{ brand_models | tojson | safe }}
+    </script>
+    <script>
+        const brandModels = JSON.parse(document.getElementById('brand-models-data').textContent);
+        const brandSelect = document.getElementById('brand');
+        const modelSelect = document.getElementById('model');
+        const yearInput = document.getElementById('year');
+        
+        // Set dynamic max year to current year
+        const currentYear = new Date().getFullYear();
+        yearInput.setAttribute('max', currentYear);
+
+        let depChart = null; // Store chart instance
+
+        brandSelect.addEventListener('change', function () {
+            const selectedBrand = this.value;
+            const models = brandModels[selectedBrand] || [];
+
+            modelSelect.innerHTML = '<option value="" disabled selected>Select Model</option>';
+
+            models.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model;
+                option.textContent = model;
+                modelSelect.appendChild(option);
+            });
+        });
+
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('span');
+            const loader = document.getElementById('loader');
+            const resultCard = document.getElementById('resultCard');
+            const priceValue = document.getElementById('priceValue');
+
+            // UI Loading state
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            submitBtn.disabled = true;
+            resultCard.style.display = 'none';
+            resultCard.className = 'result-card';
+
+            const payload = {
+                Brand: document.getElementById('brand').value,
+                Model: document.getElementById('model').value,
+                Year: document.getElementById('year').value,
+                KM_Driven: document.getElementById('km_driven').value,
+                Fuel: document.getElementById('fuel').value,
+                Transmission: document.getElementById('transmission').value,
+                Seller_Type: document.getElementById('seller_type').value,
+                Owner: document.getElementById('owner').value,
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && !data.error) {
+                    // Format as Indian Rupees (assuming the dataset is Indian context, common for this dataset)
+                    const formatPrice = (val) => new Intl.NumberFormat('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
+                        maximumFractionDigits: 0
+                    }).format(val);
+
+                    priceValue.textContent = formatPrice(data.prediction);
+                    resultCard.style.display = 'block';
+
+                    // Draw Chart
+                    const chartContainer = document.getElementById('chartContainer');
+                    if (data.depreciation && data.depreciation.length > 0) {
+                        chartContainer.style.display = 'block';
+                        
+                        const labels = ['Current Value'];
+                        const chartData = [data.prediction];
+                        
+                        // Current year is what the user entered
+                        const baseYear = parseInt(document.getElementById('year').value) || currentYear;
+                        // But we want to show future years from the real-world current year
+                        const realWorldYear = new Date().getFullYear();
+
+                        data.depreciation.forEach((val, index) => {
+                            labels.push(`In ${index + 1} Year${index === 0 ? '' : 's'}`);
+                            chartData.push(val);
+                        });
+
+                        const ctx = document.getElementById('depreciationChart').getContext('2d');
+                        
+                        if (depChart) {
+                            depChart.destroy();
+                        }
+
+                        // Use CSS variables for colors
+                        const rootStyles = getComputedStyle(document.documentElement);
+                        const primaryColor = rootStyles.getPropertyValue('--primary').trim() || '#4F46E5';
+                        const secondaryColor = rootStyles.getPropertyValue('--secondary').trim() || '#10B981';
+
+                        depChart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'Estimated Value',
+                                    data: chartData,
+                                    borderColor: secondaryColor,
+                                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                    borderWidth: 3,
+                                    pointBackgroundColor: primaryColor,
+                                    pointBorderColor: '#fff',
+                                    pointHoverBackgroundColor: '#fff',
+                                    pointHoverBorderColor: primaryColor,
+                                    pointRadius: 5,
+                                    pointHoverRadius: 7,
+                                    fill: true,
+                                    tension: 0.4
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                let label = context.dataset.label || '';
+                                                if (label) {
+                                                    label += ': ';
+                                                }
+                                                if (context.parsed.y !== null) {
+                                                    label += formatPrice(context.parsed.y);
+                                                }
+                                                return label;
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        grid: {
+                                            color: 'rgba(255, 255, 255, 0.1)',
+                                            borderColor: 'transparent'
+                                        },
+                                        ticks: {
+                                            color: '#94A3B8',
+                                            callback: function(value) {
+                                                // Abbreviate large numbers
+                                                if (value >= 10000000) return '₹' + (value / 10000000).toFixed(1) + ' Cr';
+                                                if (value >= 100000) return '₹' + (value / 100000).toFixed(1) + ' L';
+                                                if (value >= 1000) return '₹' + (value / 1000).toFixed(1) + ' k';
+                                                return '₹' + value;
+                                            }
+                                        }
+                                    },
+                                    x: {
+                                        grid: {
+                                            display: false
+                                        },
+                                        ticks: {
+                                            color: '#94A3B8'
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    } else {
+                        chartContainer.style.display = 'none';
+                    }
+                } else {
+                    throw new Error(data.error || 'Failed to predict price');
+                }
+            } catch (error) {
+                resultCard.className = 'result-card error';
+                resultCard.querySelector('h3').textContent = 'Error';
+                priceValue.textContent = error.message;
+                resultCard.style.display = 'block';
+            } finally {
+                // Restore UI state
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
